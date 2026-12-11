@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portfolio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#141517">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  html,body{margin:0;height:100%;background:#141517;color:#9aa1aa;font:16px/1.45 system-ui,-apple-system,sans-serif}
+  #app{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;display:none;background:#141517}
+  #box{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 22px 28px}
+  h1{font-size:20px;color:#e7e9ec;margin:0 0 10px}
+  input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:10px;border:1px solid #3a3f46;background:#1d1f23;color:#e7e9ec}
+  button{margin-top:12px;font-size:16px;padding:11px 18px;border-radius:10px;border:0;background:#c79a3b;color:#141517;font-weight:600}
+  .err{color:#e07a6e;min-height:1.4em}
+  .small{font-size:13px}
+</style>
+</head>
+<body>
+<!--
+  OPTIONAL one-line setup: paste your Google Apps Script web app link (ends in /exec)
+  between the quotes below. If you leave it empty, the app asks for the link the
+  first time you open it from the Home Screen and remembers it on that phone.
+  Leaving it empty keeps the link out of this public page.
+-->
+<script>const APP_URL = "";</script>
+
+<iframe id="app" title="Portfolio" allow="clipboard-read; clipboard-write"></iframe>
+<div id="box" hidden>
+  <h1>Portfolio</h1>
+  <p id="msg">Paste your Google Apps Script web app link (it ends in <b>/exec</b>). You only do this once on this phone.</p>
+  <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+  <div class="err" id="err"></div>
+  <button id="save">Open my portfolio</button>
+  <p class="small">The link is kept only in this app on this phone. Your portfolio data stays in your Google account, encrypted.</p>
+</div>
+<script>
+(function(){
+  var KEY="pm-exec-url", app=document.getElementById("app"), box=document.getElementById("box");
+  function get(){try{return localStorage.getItem(KEY)||""}catch(e){return ""}}
+  function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  function clean(u){
+    u=String(u||"").trim();
+    var m=u.match(/^https:\/\/script\.google\.com\/(?:a\/[^\/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec/);
+    return m?m[0]:"";
+  }
+  function open(u){box.hidden=true;app.src=u;app.style.display="block"}
+  function ask(why){
+    app.style.display="none";app.removeAttribute("src");box.hidden=false;
+    document.getElementById("url").value=get();
+    if(why)document.getElementById("err").textContent=why;
+  }
+  document.getElementById("save").onclick=function(){
+    var u=clean(document.getElementById("url").value);
+    if(!u){document.getElementById("err").textContent="That doesn't look like a Google Apps Script link ending in /exec.";return}
+    set(u);open(u);
+  };
+  // add #setup to the address to change the saved link
+  if(location.hash==="#setup")return ask("");
+  var u=clean(APP_URL)||clean(get());
+  if(u)open(u);else ask("");
+})();
+</script>
+</body>
+</html>
